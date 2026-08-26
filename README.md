@@ -49,9 +49,4 @@ You can download the sample files uploaded directly to this repository to test t
 
 ---
 
-## ⚙️ Getting Started Locally
 
-1. **Clone the repository:**
-   ```bash
-   git clone [ https://github.com/maitreejais-pixel/vedaai-assessment]( https://github.com/maitreejais-pixel/vedaai-assessment)
-   cd vedaai-assessment
