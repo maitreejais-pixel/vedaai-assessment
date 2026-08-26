@@ -6,8 +6,8 @@
 ---
 
 ## 🚀 Live Demo & Repository
-* **GitHub Repository:** [https://github.com/YOUR_USERNAME/vedaai-assessment](https://github.com/YOUR_USERNAME/vedaai-assessment)
-* **Live Deployed URL:** *[Insert your Vercel / deployment URL here]*
+* **GitHub Repository:** [https://github.com/maitreejaiswal/vedaai-assessment](https://github.com/maitreejaiswal/vedaai-assessment)
+* **Live Deployed URL:** [https://vedaai-assessment.vercel.app](https://vedaai-assessment.vercel.app) *(or your deployed Vercel URL)*
 
 ---
 
@@ -43,9 +43,9 @@ The application automatically extracts questions in order, parses student respon
 ---
 
 ## 📂 Example Testing PDFs (Sample Files)
-To test the application out-of-the-box, you can use sample files placed in your local project environment (or download standard test papers):
-* **Sample Question Paper (`sample_exam.pdf`):** Standard multi-section test featuring printed questions and distinct sub-parts (`a`, `b`).
-* **Sample Answer Sheet (`sample_answer_sheet.pdf`):** Handwritten response sheet featuring sequential, multi-page layout with occasional out-of-order sequencing to test edge-case mapping.
+You can download the sample files uploaded directly to this repository to test the application instantly:
+* [Download Question Paper](question%20paper.pdf)
+* [Download Answer Sheet](answer%20paper.pdf)
 
 ---
 
@@ -53,5 +53,5 @@ To test the application out-of-the-box, you can use sample files placed in your 
 
 1. **Clone the repository:**
    ```bash
-   git clone [https://github.com/YOUR_USERNAME/vedaai-assessment.git](https://github.com/YOUR_USERNAME/vedaai-assessment.git)
+   git clone [https://github.com/maitreejaiswal/vedaai-assessment.git](https://github.com/maitreejaiswal/vedaai-assessment.git)
    cd vedaai-assessment
