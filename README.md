@@ -6,7 +6,7 @@
 ---
 
 ## 🚀 Live Demo & Repository
-* **GitHub Repository:** [https://github.com/maitreejaiswal/vedaai-assessment](https://github.com/maitreejaiswal/vedaai-assessment)
+* **GitHub Repository:** [ https://github.com/maitreejais-pixel/vedaai-assessment]( https://github.com/maitreejais-pixel/vedaai-assessment)
 * **Live Deployed URL:** [https://vedaai-assessment.vercel.app](https://vedaai-assessment.vercel.app) *(or your deployed Vercel URL)*
 
 ---
@@ -53,5 +53,5 @@ You can download the sample files uploaded directly to this repository to test t
 
 1. **Clone the repository:**
    ```bash
-   git clone [https://github.com/maitreejaiswal/vedaai-assessment.git](https://github.com/maitreejaiswal/vedaai-assessment.git)
+   git clone [ https://github.com/maitreejais-pixel/vedaai-assessment]( https://github.com/maitreejais-pixel/vedaai-assessment)
    cd vedaai-assessment
