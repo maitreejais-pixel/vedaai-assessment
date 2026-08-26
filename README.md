@@ -7,7 +7,7 @@
 
 ## 🚀 Live Demo & Repository
 * **GitHub Repository:** [ https://github.com/maitreejais-pixel/vedaai-assessment]( https://github.com/maitreejais-pixel/vedaai-assessment)
-* **Live Deployed URL:** [https://vedaai-assessment.vercel.app](https://vedaai-assessment.vercel.app) *(or your deployed Vercel URL)*
+* **Live Deployed URL:** [https://vedaai-assessment-uboi.onrender.com](https://vedaai-assessment-uboi.onrender.com) 
 
 ---
 
