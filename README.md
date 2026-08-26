@@ -49,4 +49,34 @@ You can download the sample files uploaded directly to this repository to test t
 
 ---
 
+## ⚙️ Getting Started Locally
 
+1. **Clone the repository:**
+```bash
+git clone https://github.com/maitreejais-pixel/vedaai-assessment.git
+cd vedaai-assessment
+```
+
+2. **Install dependencies:**
+```bash
+npm install
+```
+
+3. **Configure Environment Variables:** Create a `.env.local` file in the root directory and add your Gemini API key:
+```
+GEMINI_API_KEY=your_google_ai_studio_api_key_here
+```
+
+4. **Run the development server:**
+```bash
+npm run dev
+```
+
+Open [http://localhost:3000](http://localhost:3000) in your browser.
+
+---
+
+## 💡 Assumptions & Limitations
+
+* **Stateless Operation:** The platform does not persist evaluation history to a long-term database; results are generated dynamically per session in compliance with the lightweight scope.
+* **PDF Resolution:** Optimal extraction performance is achieved with clear, legible scans (though the multimodal parser handles minor noise and rotation gracefully).
