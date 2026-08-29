@@ -43,6 +43,7 @@ export default function Home() {
     { id: "assignments", label: "Assignments", icon: FileText },
     { id: "exams", label: "Exams", icon: CheckSquare },
     { id: "library", label: "My Library", icon: BookOpen },
+    { id: "settings", label: "Settings", icon: Settings },
   ];
 
   return (
@@ -79,17 +80,7 @@ export default function Home() {
           })}
         </nav>
 
-        {/* Settings button sits directly above the school badge */}
-        <button
-          onClick={() => setActiveTab("settings")}
-          className={`navItem ${activeTab === "settings" ? "active" : ""}`}
-          style={{ marginTop: "auto", marginBottom: "8px" }}
-        >
-          <Settings size={13} style={{ marginRight: 8 }} />
-          Settings
-        </button>
-
-        <div className="school">
+        <div className="school" style={{ marginTop: "auto" }}>
           <b>Delhi Public School</b>
           <br />
           <span>New Delhi</span>
