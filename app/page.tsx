@@ -35,7 +35,7 @@ type NavTab =
 export default function Home() {
   const [result, setResult] = useState<AnalysisResult | null>(null);
   const [answerPages, setAnswerPages] = useState<PageImage[]>([]);
-  const [activeTab, setActiveTab] = useState<NavTab>("exams");
+  const [activeTab, setActiveTab] = useState<NavTab>("home");
 
   const topNavItems = [
     { id: "home", label: "Home", icon: HomeIcon },
@@ -112,7 +112,9 @@ export default function Home() {
         </header>
 
         {/* Renders content based on which tab you click */}
-        {activeTab === "home" && <HomeView />}
+        {activeTab === "home" && (
+          <HomeView onStartAssessment={() => setActiveTab("exams")} />
+        )}
         {activeTab === "classroom" && <ClassroomView />}
         {activeTab === "assignments" && <AssignmentsView />}
         {activeTab === "library" && <LibraryView />}

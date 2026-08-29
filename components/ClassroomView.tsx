@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useMemo, useState } from "react";
 import {
   Users,
   TrendingUp,
@@ -8,7 +8,12 @@ import {
   Search,
   ChevronRight,
   CheckCircle2,
-  XCircle,
+  X,
+  ArrowUpDown,
+  BookOpen,
+  Award,
+  Target,
+  Clock3,
 } from "lucide-react";
 
 interface Student {
@@ -19,6 +24,25 @@ interface Student {
   examsCompleted: number;
   status: "Exceeding" | "On Track" | "Needs Attention";
 }
+
+const classData = {
+  "Grade 11 - Computer Science": {
+    enrolled: 34,
+    average: 78.4,
+    previousAverage: 74.2,
+    needsSupport: 2,
+    examsEvaluated: "4 / 4",
+    examLabel: "Mid-Term included",
+  },
+  "Grade 12 - Advanced Tech": {
+    enrolled: 28,
+    average: 82.7,
+    previousAverage: 79.1,
+    needsSupport: 1,
+    examsEvaluated: "3 / 4",
+    examLabel: "Final exam pending",
+  },
+};
 
 const studentsData: Student[] = [
   {
@@ -51,7 +75,7 @@ const studentsData: Student[] = [
     rollNo: "CS-104",
     avgScore: 88,
     examsCompleted: 4,
-    status: "On Track",
+    status: "Exceeding",
   },
   {
     id: "5",
@@ -63,174 +87,411 @@ const studentsData: Student[] = [
   },
 ];
 
+type Filter = "All" | "Exceeding" | "On Track" | "Needs Attention";
+type SortOption = "score" | "name" | "exams";
+
+const statusClass = (status: Student["status"]) =>
+  status === "Exceeding"
+    ? "exceeding"
+    : status === "On Track"
+      ? "on-track"
+      : "needs-attention";
+
+const barClass = (score: number) =>
+  score >= 80 ? "high" : score >= 60 ? "mid" : "low";
+
 export default function ClassroomView() {
   const [selectedClass, setSelectedClass] = useState(
     "Grade 11 - Computer Science",
   );
   const [searchQuery, setSearchQuery] = useState("");
+  const [filter, setFilter] = useState<Filter>("All");
+  const [sortBy, setSortBy] = useState<SortOption>("score");
+  const [selectedStudent, setSelectedStudent] = useState<Student | null>(null);
 
-  const filteredStudents = studentsData.filter(
-    (s) =>
-      s.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      s.rollNo.toLowerCase().includes(searchQuery.toLowerCase()),
+  const analytics = classData[selectedClass as keyof typeof classData];
+
+  const filteredStudents = useMemo(() => {
+    const result = studentsData.filter((student) => {
+      const matchesSearch =
+        student.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
+        student.rollNo.toLowerCase().includes(searchQuery.toLowerCase());
+      const matchesFilter = filter === "All" || student.status === filter;
+      return matchesSearch && matchesFilter;
+    });
+
+    return [...result].sort((a, b) => {
+      if (sortBy === "score") return b.avgScore - a.avgScore;
+      if (sortBy === "name") return a.name.localeCompare(b.name);
+      return b.examsCompleted - a.examsCompleted;
+    });
+  }, [searchQuery, filter, sortBy]);
+
+  const improvement = (analytics.average - analytics.previousAverage).toFixed(
+    1,
   );
 
+  const getInitials = (name: string) =>
+    name
+      .split(" ")
+      .map((n) => n[0])
+      .join("");
+
   return (
-    <div className="p-8 max-w-6xl mx-auto space-y-6">
-      {/* Header & Class Switcher */}
-      <div className="flex items-center justify-between">
-        <div>
-          <h1 className="text-2xl font-bold text-gray-900">
-            Classroom Analytics
-          </h1>
-          <p className="text-sm text-gray-500 mt-0.5">
-            Track student performance and identify learning gaps.
-          </p>
-        </div>
-        <select
-          value={selectedClass}
-          onChange={(e) => setSelectedClass(e.target.value)}
-          className="border border-gray-200 bg-white font-medium rounded-xl px-4 py-2 text-sm text-gray-700 outline-none focus:ring-2 focus:ring-orange-500/20"
-        >
-          <option>Grade 11 - Computer Science</option>
-          <option>Grade 12 - Advanced Tech</option>
-        </select>
-      </div>
-
-      {/* Analytics Overview Cards */}
-      <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
-        <div className="bg-white p-5 rounded-2xl border border-gray-200/80 shadow-xs">
-          <div className="flex items-center justify-between">
-            <span className="text-xs font-semibold text-gray-400 uppercase tracking-wider">
-              Total Enrolled
-            </span>
-            <Users className="w-4 h-4 text-blue-500" />
+    <>
+      <div className="classroom-page">
+        {/* Header */}
+        <div className="classroom-header">
+          <div>
+            <div className="classroom-eyebrow">
+              <span />
+              <small>Classroom</small>
+            </div>
+            <h1>Classroom Analytics</h1>
+            <p>Track student performance and identify learning gaps.</p>
           </div>
-          <p className="text-3xl font-bold text-gray-900 mt-3">34</p>
-          <span className="text-xs text-green-600 font-medium">
-            100% active submissions
-          </span>
+
+          <select
+            className="classroom-select"
+            value={selectedClass}
+            onChange={(e) => {
+              setSelectedClass(e.target.value);
+              setSelectedStudent(null);
+            }}
+          >
+            <option>Grade 11 - Computer Science</option>
+            <option>Grade 12 - Advanced Tech</option>
+          </select>
         </div>
 
-        <div className="bg-white p-5 rounded-2xl border border-gray-200/80 shadow-xs">
-          <div className="flex items-center justify-between">
-            <span className="text-xs font-semibold text-gray-400 uppercase tracking-wider">
-              Class Average
-            </span>
-            <TrendingUp className="w-4 h-4 text-green-500" />
-          </div>
-          <p className="text-3xl font-bold text-gray-900 mt-3">78.4%</p>
-          <span className="text-xs text-green-600 font-medium">
-            +4.2% from last term
-          </span>
-        </div>
-
-        <div className="bg-white p-5 rounded-2xl border border-gray-200/80 shadow-xs">
-          <div className="flex items-center justify-between">
-            <span className="text-xs font-semibold text-gray-400 uppercase tracking-wider">
-              Needs Support
-            </span>
-            <AlertCircle className="w-4 h-4 text-orange-500" />
-          </div>
-          <p className="text-3xl font-bold text-gray-900 mt-3">2</p>
-          <span className="text-xs text-orange-500 font-medium">
-            Below 50% average threshold
-          </span>
-        </div>
-
-        <div className="bg-white p-5 rounded-2xl border border-gray-200/80 shadow-xs">
-          <div className="flex items-center justify-between">
-            <span className="text-xs font-semibold text-gray-400 uppercase tracking-wider">
-              Exams Evaluated
-            </span>
-            <CheckCircle2 className="w-4 h-4 text-purple-500" />
-          </div>
-          <p className="text-3xl font-bold text-gray-900 mt-3">4 / 4</p>
-          <span className="text-xs text-gray-400 font-medium">
-            Mid-Term included
-          </span>
-        </div>
-      </div>
-
-      {/* Roster & Individual Performance Table */}
-      <div className="bg-white rounded-2xl border border-gray-200/80 shadow-xs overflow-hidden">
-        {/* Search Bar */}
-        <div className="p-4 border-b border-gray-100 flex items-center justify-between gap-4">
-          <div className="relative flex-1 max-w-md">
-            <Search className="w-4 h-4 text-gray-400 absolute left-3 top-1/2 -translate-y-1/2" />
-            <input
-              type="text"
-              placeholder="Search student by name or roll number..."
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-              className="w-full pl-9 pr-4 py-2 text-sm bg-gray-50 border border-gray-200 rounded-xl outline-none focus:ring-2 focus:ring-orange-500/20"
-            />
-          </div>
-        </div>
-
-        {/* Student List */}
-        <div className="divide-y divide-gray-100">
-          {filteredStudents.map((student) => (
-            <div
-              key={student.id}
-              className="p-4 flex items-center justify-between hover:bg-gray-50/80 transition-colors cursor-pointer"
-            >
-              <div className="flex items-center gap-3">
-                <div className="w-9 h-9 rounded-full bg-gray-100 border border-gray-200 flex items-center justify-center font-bold text-xs text-gray-700">
-                  {student.name
-                    .split(" ")
-                    .map((n) => n[0])
-                    .join("")}
-                </div>
-                <div>
-                  <h4 className="text-sm font-semibold text-gray-900">
-                    {student.name}
-                  </h4>
-                  <span className="text-xs text-gray-400">
-                    {student.rollNo}
-                  </span>
-                </div>
-              </div>
-
-              {/* Progress Bar & Status */}
-              <div className="flex items-center gap-8">
-                <div className="w-48 hidden sm:block">
-                  <div className="flex justify-between text-xs font-medium text-gray-600 mb-1">
-                    <span>Average</span>
-                    <span>{student.avgScore}%</span>
-                  </div>
-                  <div className="w-full h-2 bg-gray-100 rounded-full overflow-hidden">
-                    <div
-                      className={`h-full rounded-full ${
-                        student.avgScore >= 80
-                          ? "bg-green-500"
-                          : student.avgScore >= 60
-                            ? "bg-blue-500"
-                            : "bg-orange-500"
-                      }`}
-                      style={{ width: `${student.avgScore}%` }}
-                    />
-                  </div>
-                </div>
-
-                <span
-                  className={`text-xs px-2.5 py-1 rounded-full font-medium ${
-                    student.status === "Exceeding"
-                      ? "bg-green-50 text-green-700"
-                      : student.status === "On Track"
-                        ? "bg-blue-50 text-blue-700"
-                        : "bg-orange-50 text-orange-700"
-                  }`}
-                >
-                  {student.status}
-                </span>
-
-                <ChevronRight className="w-4 h-4 text-gray-400" />
+        {/* Analytics Cards */}
+        <div className="classroom-cards">
+          <button
+            onClick={() => setFilter("All")}
+            className={`classroom-card ${filter === "All" ? "active" : ""}`}
+          >
+            <div className="classroom-card-top">
+              <span>Total Enrolled</span>
+              <div className="classroom-card-icon blue">
+                <Users size={16} />
               </div>
             </div>
-          ))}
+            <p className="classroom-card-value">{analytics.enrolled}</p>
+            <span className="classroom-card-caption green">
+              100% active submissions
+            </span>
+          </button>
+
+          <button
+            onClick={() => setFilter("Exceeding")}
+            className="classroom-card"
+          >
+            <div className="classroom-card-top">
+              <span>Class Average</span>
+              <div className="classroom-card-icon green">
+                <TrendingUp size={16} />
+              </div>
+            </div>
+            <p className="classroom-card-value">{analytics.average}%</p>
+            <span className="classroom-card-caption green">
+              +{improvement}% from last term
+            </span>
+          </button>
+
+          <button
+            onClick={() => setFilter("Needs Attention")}
+            className={`classroom-card ${filter === "Needs Attention" ? "active" : ""}`}
+          >
+            <div className="classroom-card-top">
+              <span>Needs Support</span>
+              <div className="classroom-card-icon orange">
+                <AlertCircle size={16} />
+              </div>
+            </div>
+            <p className="classroom-card-value">{analytics.needsSupport}</p>
+            <span className="classroom-card-caption orange">
+              Below 50% average threshold
+            </span>
+          </button>
+
+          <button onClick={() => setSortBy("exams")} className="classroom-card">
+            <div className="classroom-card-top">
+              <span>Exams Evaluated</span>
+              <div className="classroom-card-icon purple">
+                <CheckCircle2 size={16} />
+              </div>
+            </div>
+            <p className="classroom-card-value">{analytics.examsEvaluated}</p>
+            <span className="classroom-card-caption muted">
+              {analytics.examLabel}
+            </span>
+          </button>
+        </div>
+
+        {/* Student Table */}
+        <div className="classroom-panel">
+          <div className="classroom-toolbar">
+            <div className="classroom-search">
+              <Search size={14} />
+              <input
+                type="text"
+                placeholder="Search student by name or roll number..."
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+              />
+            </div>
+
+            <div className="classroom-toolbar-right">
+              <div className="classroom-filter-group">
+                {(
+                  [
+                    "All",
+                    "Exceeding",
+                    "On Track",
+                    "Needs Attention",
+                  ] as Filter[]
+                ).map((item) => (
+                  <button
+                    key={item}
+                    onClick={() => setFilter(item)}
+                    className={filter === item ? "active" : ""}
+                  >
+                    {item}
+                  </button>
+                ))}
+              </div>
+
+              <button
+                onClick={() =>
+                  setSortBy(
+                    sortBy === "score"
+                      ? "name"
+                      : sortBy === "name"
+                        ? "exams"
+                        : "score",
+                  )
+                }
+                className="classroom-sort-btn"
+                title="Change sorting"
+              >
+                <ArrowUpDown size={15} />
+              </button>
+            </div>
+          </div>
+
+          <div className="classroom-table-head">
+            <span>Student</span>
+            <span>Performance</span>
+            <span>Exams</span>
+            <span>Status</span>
+            <span />
+          </div>
+
+          <div>
+            {filteredStudents.length > 0 ? (
+              filteredStudents.map((student) => (
+                <button
+                  key={student.id}
+                  onClick={() => setSelectedStudent(student)}
+                  className="classroom-row"
+                >
+                  <div className="classroom-row-student">
+                    <div className="classroom-avatar">
+                      {getInitials(student.name)}
+                    </div>
+                    <div>
+                      <h4>{student.name}</h4>
+                      <span>{student.rollNo}</span>
+                    </div>
+                  </div>
+
+                  <div>
+                    <div className="classroom-perf-top">
+                      <span>{student.avgScore}%</span>
+                      <span>average</span>
+                    </div>
+                    <div className="classroom-bar">
+                      <div
+                        className={`classroom-bar-fill ${barClass(student.avgScore)}`}
+                        style={{ width: `${student.avgScore}%` }}
+                      />
+                    </div>
+                  </div>
+
+                  <div className="classroom-exams">
+                    <strong>{student.examsCompleted}</strong> completed
+                  </div>
+
+                  <span
+                    className={`classroom-status ${statusClass(student.status)}`}
+                  >
+                    {student.status}
+                  </span>
+
+                  <ChevronRight size={16} className="classroom-chevron" />
+                </button>
+              ))
+            ) : (
+              <div className="classroom-empty">
+                <div className="classroom-empty-icon">
+                  <Search size={18} />
+                </div>
+                <h3>No students found</h3>
+                <p>Try changing your search or filter.</p>
+                <button
+                  onClick={() => {
+                    setSearchQuery("");
+                    setFilter("All");
+                  }}
+                >
+                  Clear filters
+                </button>
+              </div>
+            )}
+          </div>
+
+          <div className="classroom-table-footer">
+            <span>
+              Showing {filteredStudents.length} of {studentsData.length}{" "}
+              students
+            </span>
+            <span>
+              Sorted by{" "}
+              {sortBy === "score"
+                ? "performance"
+                : sortBy === "name"
+                  ? "name"
+                  : "exams completed"}
+            </span>
+          </div>
         </div>
       </div>
-    </div>
+
+      {/* Student Detail Drawer */}
+      {selectedStudent && (
+        <div
+          className="classroom-drawer-overlay"
+          onClick={() => setSelectedStudent(null)}
+        >
+          <div
+            className="classroom-drawer"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="classroom-drawer-header">
+              <span>Student Profile</span>
+              <button
+                className="classroom-drawer-close"
+                onClick={() => setSelectedStudent(null)}
+              >
+                <X size={16} />
+              </button>
+            </div>
+
+            <div className="classroom-drawer-profile">
+              <div className="classroom-drawer-avatar">
+                {getInitials(selectedStudent.name)}
+              </div>
+              <div>
+                <h2>{selectedStudent.name}</h2>
+                <p>{selectedStudent.rollNo}</p>
+                <span
+                  className={`classroom-status ${statusClass(selectedStudent.status)}`}
+                >
+                  {selectedStudent.status}
+                </span>
+              </div>
+            </div>
+
+            <div className="classroom-drawer-score">
+              <div className="classroom-drawer-score-top">
+                <div>
+                  <span>Overall average</span>
+                  <p className="classroom-drawer-score-value">
+                    {selectedStudent.avgScore}%
+                  </p>
+                </div>
+                <div className="classroom-drawer-score-icon">
+                  <Award size={18} />
+                </div>
+              </div>
+              <div className="classroom-drawer-score-bar">
+                <div
+                  className={`classroom-bar-fill ${barClass(selectedStudent.avgScore)}`}
+                  style={{
+                    width: `${selectedStudent.avgScore}%`,
+                    height: "100%",
+                  }}
+                />
+              </div>
+            </div>
+
+            <div className="classroom-drawer-stats">
+              <div className="classroom-drawer-stat">
+                <BookOpen size={16} color="#755cff" />
+                <p>{selectedStudent.examsCompleted}</p>
+                <span>Exams completed</span>
+              </div>
+              <div className="classroom-drawer-stat">
+                <Target size={16} color="#2e9b53" />
+                <p>
+                  {selectedStudent.avgScore >= 80
+                    ? "High"
+                    : selectedStudent.avgScore >= 60
+                      ? "Stable"
+                      : "Low"}
+                </p>
+                <span>Performance level</span>
+              </div>
+            </div>
+
+            <div className="classroom-insight">
+              <div className="classroom-insight-header">
+                <div className="classroom-insight-icon">
+                  <TrendingUp size={13} />
+                </div>
+                <h3>VedaAI Insight</h3>
+              </div>
+              <div className="classroom-insight-box">
+                <p>
+                  {selectedStudent.avgScore >= 80
+                    ? `${selectedStudent.name} is consistently performing above the class threshold. Consider providing advanced or enrichment questions to maintain engagement.`
+                    : selectedStudent.avgScore >= 60
+                      ? `${selectedStudent.name} is currently on track. Focused feedback on incorrect answers could help improve consistency and move performance into the top range.`
+                      : `${selectedStudent.name} may benefit from additional support. VedaAI recommends reviewing recent incorrect answers and identifying recurring topic-level gaps.`}
+                </p>
+              </div>
+            </div>
+
+            <div className="classroom-activity">
+              <h3>Recent activity</h3>
+              <div className="classroom-activity-item">
+                <CheckCircle2 size={16} color="#2e9b53" />
+                <div style={{ flex: 1 }}>
+                  <p>Mid-Term Assessment evaluated</p>
+                  <span>Recently</span>
+                </div>
+                <span className="classroom-activity-score">
+                  {selectedStudent.avgScore}%
+                </span>
+              </div>
+              <div className="classroom-activity-item">
+                <Clock3 size={16} color="#aaaab1" />
+                <div>
+                  <p>{selectedStudent.examsCompleted} exams completed</p>
+                  <span>This term</span>
+                </div>
+              </div>
+            </div>
+
+            <button
+              className="classroom-drawer-done"
+              onClick={() => setSelectedStudent(null)}
+            >
+              Done
+            </button>
+          </div>
+        </div>
+      )}
+    </>
   );
 }

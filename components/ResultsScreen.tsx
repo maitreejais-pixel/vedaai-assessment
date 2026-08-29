@@ -14,6 +14,31 @@ export default function ResultsScreen({
   const mapping = result.mappings.find((m) => m.questionId === selected);
   const answer = result.answers.find((a) => a.id === mapping?.answerId);
   const pages = useMemo(() => answerPages, [answerPages]);
+  const [editingMarks, setEditingMarks] = useState(false);
+  const [isSaving, setIsSaving] = useState(false);
+  const [scores, setScores] = useState<Record<string, number>>(() => {
+    const initialScores: Record<string, number> = {};
+    result.mappings.forEach((m) => {
+      if (m.score != null) initialScores[m.questionId] = m.score;
+    });
+    return initialScores;
+  });
+
+  const handleScoreChange = (questionId: string, val: string) => {
+    const num = parseFloat(val);
+    setScores((prev) => ({ ...prev, [questionId]: isNaN(num) ? 0 : num }));
+  };
+
+  const handleSaveAndExport = async () => {
+    setIsSaving(true);
+    await new Promise((r) => setTimeout(r, 800));
+    setIsSaving(false);
+    alert("Evaluation saved and export generated successfully!");
+  };
+
+  const computedTotalScore = useMemo(() => {
+    return Object.values(scores).reduce((acc, curr) => acc + curr, 0);
+  }, [scores]);
 
   const scorePercentage = useMemo(() => {
     if (result.overall?.score != null && result.overall?.maxScore) {
@@ -55,8 +80,8 @@ export default function ResultsScreen({
                   fontSize: 12,
                 }}
               >
-                Score: {result.overall.score} /{" "}
-                {result.overall.maxScore ?? "N/A"}{" "}
+                Score: {computedTotalScore} /{" "}
+                {result.overall?.maxScore ?? "N/A"}{" "}
                 {scorePercentage != null && `(${scorePercentage}%)`}
               </span>
             )}
@@ -114,21 +139,38 @@ export default function ResultsScreen({
                       <b style={{ marginRight: 5 }}>{q.label}</b>
                       {q.text}
                     </div>
-                    {/* Per-Question Score Badge */}
-                    {m?.score != null && (
-                      <div
-                        style={{
-                          fontWeight: 700,
-                          fontSize: 11,
-                          color: "#ff6b3d",
-                          marginLeft: 6,
-                          whiteSpace: "nowrap",
-                        }}
-                      >
-                        {m.score}
-                        {questionMarks ? `/${questionMarks}` : " pts"}
-                      </div>
-                    )}
+                    {/* Per-Question Score Badge / Input */}
+                    <div
+                      style={{
+                        fontWeight: 700,
+                        fontSize: 11,
+                        color: "#ff6b3d",
+                        marginLeft: 6,
+                        whiteSpace: "nowrap",
+                      }}
+                      onClick={(e) => e.stopPropagation()}
+                    >
+                      {editingMarks ? (
+                        <input
+                          type="number"
+                          value={scores[q.id] ?? m?.score ?? 0}
+                          onChange={(e) =>
+                            handleScoreChange(q.id, e.target.value)
+                          }
+                          style={{
+                            width: "48px",
+                            padding: "2px 4px",
+                            fontSize: "11px",
+                            border: "1px solid #ff6338",
+                            borderRadius: "4px",
+                            textAlign: "center",
+                          }}
+                        />
+                      ) : (
+                        <span>{scores[q.id] ?? m?.score ?? 0}</span>
+                      )}
+                      {questionMarks ? `/${questionMarks}` : " pts"}
+                    </div>
                   </div>
 
                   <div className="status">
@@ -201,6 +243,27 @@ export default function ResultsScreen({
             )}
           </div>
         </section>
+      </div>
+      {/* Floating Bottom-Center Action Bar */}
+      <div className="bottom-actionBar">
+        <button
+          type="button"
+          className="action-btn secondary"
+          onClick={() => setEditingMarks(!editingMarks)}
+        >
+          {editingMarks ? "✓ Done Editing" : "✏️ Edit Marks"}
+        </button>
+
+        <div className="action-divider" />
+
+        <button
+          type="button"
+          className="action-btn primary"
+          onClick={handleSaveAndExport}
+          disabled={isSaving}
+        >
+          {isSaving ? "Saving..." : "Save Evaluation & Export"}
+        </button>
       </div>
     </div>
   );
